@@ -6,19 +6,32 @@ local Controllers = script:WaitForChild("Controllers")
 local loaded: { [string]: any } = {}
 for _, child in Controllers:GetChildren() do
 	if child:IsA("ModuleScript") then
-		loaded[child.Name] = require(child) :: any
+		local ok, result = pcall(require, child)
+		if ok then
+			loaded[child.Name] = result
+		else
+			warn(`[Robdev] {child.Name} failed to load: {result}`)
+		end
 	end
 end
 
-for _, controller in loaded do
+for name, controller in loaded do
 	if typeof(controller.init) == "function" then
-		controller.init()
+		local ok, err = pcall(controller.init)
+		if not ok then
+			warn(`[Robdev] {name}.init failed: {err}`)
+		end
 	end
 end
 
-for _, controller in loaded do
+for name, controller in loaded do
 	if typeof(controller.start) == "function" then
-		task.spawn(controller.start)
+		task.spawn(function()
+			local ok, err = pcall(controller.start)
+			if not ok then
+				warn(`[Robdev] {name}.start failed: {err}`)
+			end
+		end)
 	end
 end
 

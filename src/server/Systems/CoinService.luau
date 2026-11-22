@@ -106,6 +106,7 @@ function CoinService.init()
 end
 
 function CoinService.start()
+	print(`[CoinService] spawning up to {Config.COINS.MAX_COINS} coins`)
 	task.spawn(function()
 		while true do
 			task.wait(Config.COINS.SPAWN_INTERVAL)

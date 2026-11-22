@@ -107,14 +107,14 @@ Config.EGGS = {
 	Basic = {
 		displayName = "Basic Egg",
 		price = 100,
-		position = Vector3.new(-12, 3, 30),
+		position = Vector3.new(-12, 3.5, 30),
 		color = Color3.fromRGB(240, 235, 220),
 		weights = { Cat = 50, Dog = 35, Bunny = 12, Fox = 3 },
 	},
 	Golden = {
 		displayName = "Golden Egg",
 		price = 2500,
-		position = Vector3.new(12, 3, 30),
+		position = Vector3.new(12, 3.5, 30),
 		color = Color3.fromRGB(255, 200, 50),
 		weights = { Bunny = 45, Fox = 35, Unicorn = 17, Dragon = 3 },
 	},

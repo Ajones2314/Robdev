@@ -35,7 +35,15 @@ local LOCK_RETRIES = 6
 local MAX_PURCHASE_IDS = 100
 local FLUSH_INTERVAL = 0.15
 
-local store = DataStoreService:GetDataStore(Config.DATASTORE_NAME)
+-- GetDataStore throws in Studio when the place has never been published, which
+-- used to crash the whole server at startup. Without a store we run on
+-- temporary data instead (see onPlayerAdded).
+local storeOk, storeResult =
+	pcall(DataStoreService.GetDataStore, DataStoreService, Config.DATASTORE_NAME)
+local store: DataStore? = if storeOk then storeResult else nil
+if not storeOk then
+	warn(`[DataService] Saving is off: {storeResult}`)
+end
 
 local DataService = {}
 
@@ -110,12 +118,16 @@ local function isLockedByOtherServer(record: unknown, now: number): boolean
 end
 
 local function loadProfile(player: Player): Types.Profile?
+	local dataStore = store
+	if not dataStore then
+		return nil
+	end
 	local key = keyFor(player)
 	for attempt = 1, LOCK_RETRIES do
 		local lockedOut = false
 		local result: Types.Profile? = nil
 		local ok = retry("Load", 3, function()
-			store:UpdateAsync(key, function(old: unknown): any
+			dataStore:UpdateAsync(key, function(old: unknown): any
 				local now = os.time()
 				-- On the last attempt, take the lock anyway: the other server
 				-- most likely crashed without releasing it.
@@ -142,13 +154,14 @@ end
 
 -- Saves a session. `release` gives up the lock (used when the player leaves).
 local function saveSession(player: Player, session: Session, release: boolean): boolean
-	if not session.canSave then
+	local dataStore = store
+	if not session.canSave or not dataStore then
 		return true
 	end
 	pendingSaves += 1
 	local lostLock = false
 	local ok = retry("Save", 3, function()
-		store:UpdateAsync(keyFor(player), function(old: unknown): any
+		dataStore:UpdateAsync(keyFor(player), function(old: unknown): any
 			if isLockedByOtherServer(old, 0) then
 				-- Another server now owns this profile. Never overwrite it.
 				lostLock = true
@@ -205,8 +218,9 @@ local function onPlayerAdded(player: Player)
 	if not profile then
 		if RunService:IsStudio() then
 			warn(
-				"[DataService] Using temporary data that will NOT save. To save in Studio, turn on "
-					.. "Game Settings > Security > Enable Studio Access to API Services."
+				"[DataService] Using temporary data that will NOT save. To save in Studio, publish the "
+					.. "place (File > Publish to Roblox), then turn on Game Settings > Security > "
+					.. "Enable Studio Access to API Services."
 			)
 			profile = defaultProfile()
 			canSave = false
