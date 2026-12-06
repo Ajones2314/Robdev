@@ -13,6 +13,7 @@ local Net = {
 	STATE = "State", -- server -> client: full Snapshot whenever data changes
 	NOTIFY = "Notify", -- server -> client: (text, color?) toast message
 	ACTION = "Action", -- client -> server: (actionName, arg) -> (ok, message?)
+	AVATAR_FAILED = "AvatarFailed", -- client -> server, Studio only: avatar models didn't download
 }
 
 local function getFolder(): Instance

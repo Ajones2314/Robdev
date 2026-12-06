@@ -47,6 +47,7 @@ Open **View > Output** before you press Play. A healthy start prints:
 - A yellow `[DataService] Saving is off` or `Using temporary data` warning is expected until the place is published. The game still works.
 - A line like `[Robdev] SomeService failed ...` names the system that broke and why.
 - Press **Play** (F5), not **Run** (F8). Run starts the game without an avatar.
+- If you see `[AvatarFallback] Your avatar's 3D models could not be downloaded`, Studio couldn't download your avatar's body, so the game gives you a plain blocky avatar for testing instead. This only happens in Studio, never in the published game. It usually means Roblox has put a notice on your account (Studio's log says `User is moderated`). Sign in at roblox.com to read and accept the notice, then restart Studio, and your own avatar comes back.
 - If none of the `[Robdev]` lines appear, the scripts didn't sync. Check the Rojo plugin says **Connected**, and that the Explorer shows `ServerScriptService > Server`.
 
 ## Set up Robux purchases
