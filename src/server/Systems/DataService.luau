@@ -162,7 +162,7 @@ local function saveSession(player: Player, session: Session, release: boolean): 
 	local lostLock = false
 	local ok = retry("Save", 3, function()
 		dataStore:UpdateAsync(keyFor(player), function(old: unknown): any
-			if isLockedByOtherServer(old, 0) then
+			if isLockedByOtherServer(old, os.time()) then
 				-- Another server now owns this profile. Never overwrite it.
 				lostLock = true
 				return nil

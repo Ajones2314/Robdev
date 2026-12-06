@@ -38,6 +38,7 @@ Open **View > Output** before you press Play. A healthy start prints:
 
 ```
 [WorldService] world built
+[SpawnService] YourName spawned at 3 height
 [CoinService] spawning up to 60 coins
 [Robdev] server started
 [Robdev] client started
@@ -45,6 +46,7 @@ Open **View > Output** before you press Play. A healthy start prints:
 
 - A yellow `[DataService] Saving is off` or `Using temporary data` warning is expected until the place is published. The game still works.
 - A line like `[Robdev] SomeService failed ...` names the system that broke and why.
+- Press **Play** (F5), not **Run** (F8). Run starts the game without an avatar.
 - If none of the `[Robdev]` lines appear, the scripts didn't sync. Check the Rojo plugin says **Connected**, and that the Explorer shows `ServerScriptService > Server`.
 
 ## Set up Robux purchases
